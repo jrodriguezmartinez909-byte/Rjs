@@ -4,15 +4,20 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
-    return res.status(405).send('Método no permitido');
+    res.writeHead(405, { 'Content-Type': 'text/plain' });
+    return res.end('Método no permitido');
   }
 
   try {
-    const { prompt } = req.body;
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    const { prompt } = body;
     const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
     const result = await model.generateContent(prompt);
-    res.status(200).json({ response: result.response.text() });
+    
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ response: result.response.text() }));
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: error.message }));
   }
 }
